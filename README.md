@@ -31,8 +31,8 @@ Drive 이미지 URL은 `/file/d/파일ID/view` 형태의 공유 링크를 사용
 
 ## 4. GitHub Pages에 올리기
 
-GitHub 저장소에 `index.html`, `style.css`, `script.js`, `config.js`, `olive-logo.svg`, `poster.png`를 올립니다. 저장소의 **Settings → Pages → Deploy from a branch**에서 배포할 브랜치와 루트 폴더를 선택합니다. 생성된 주소로 접속해 공지와 이미지를 확인하세요.
+저장소의 **Settings → Pages**에서 배포 소스를 **GitHub Actions**로 설정합니다. `main`에 변경을 푸시하면 `.github/workflows/deploy-pages.yml`이 사이트 파일을 자동 배포합니다. 수동 배포는 **Actions → Deploy to GitHub Pages → Run workflow**에서 `main`을 선택해 실행할 수 있습니다.
 
-`notices.sqlite`, `server.js`, `홈페이지 열기.bat`은 정적 사이트 운영에 필요하지 않습니다. 기존 SQLite의 공지는 자동으로 시트에 옮겨지지 않으므로 필요한 내용을 시트에 복사하세요. 민감한 정보나 비밀번호는 공개 저장소에 올리지 마세요.
+배포 결과는 저장소의 **Actions**에서 확인할 수 있습니다. 사이트 주소는 [푸른 올리브 홈페이지](https://goosang-yu.github.io/green_olive/)입니다.
 
 연결 후 새 공지를 올릴 때는 Drive에 포스터를 올리고 공유 설정한 다음 시트에 새 행을 추가하면 됩니다. Google의 반영 시간 때문에 변경 사항이 즉시 보이지 않을 수 있습니다.
