@@ -31,7 +31,7 @@ Drive 이미지 URL은 `/file/d/파일ID/view` 형태의 공유 링크를 사용
 
 ## 4. GitHub Pages에 올리기
 
-저장소의 **Settings → Pages**에서 배포 소스를 **GitHub Actions**로 설정합니다. `main`에 변경을 푸시하면 `.github/workflows/deploy-pages.yml`이 사이트 파일을 자동 배포합니다. 수동 배포는 **Actions → Deploy to GitHub Pages → Run workflow**에서 `main`을 선택해 실행할 수 있습니다.
+저장소의 **Settings → Pages**에서 배포 소스로 **Deploy from a branch**를 선택한 뒤 브랜치를 **main**, 폴더를 **/ (root)**로 설정합니다. `main`에 변경을 푸시하면 GitHub Pages가 정적 파일을 자동 배포합니다. 루트의 `.nojekyll`은 Jekyll 처리를 건너뛰도록 설정합니다.
 
 배포 결과는 저장소의 **Actions**에서 확인할 수 있습니다. 사이트 주소는 [푸른 올리브 홈페이지](https://goosang-yu.github.io/green_olive/)입니다.
 
