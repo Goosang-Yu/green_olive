@@ -1,5 +1,6 @@
 const galleryList=document.querySelector('#gallery-list'),galleryEmpty=document.querySelector('#gallery-empty');
 const galleryFullPage=document.body.classList.contains('gallery-page');
+let loadedPhotos=[],photoLoadFailed=false;
 const configuredPhotoCount=window.GREEN_OLIVE_SHEET?.photos?.displayCount;
 const photoDisplayCount=Number.isSafeInteger(configuredPhotoCount)&&configuredPhotoCount>0?configuredPhotoCount:10;
 function galleryImageUrl(value){
@@ -21,8 +22,8 @@ galleryList.addEventListener('scroll',updateGalleryControls);window.addEventList
 photoDialog.querySelector('.photo-close').addEventListener('click',()=>photoDialog.close());
 photoDialog.addEventListener('click',event=>{if(event.target===photoDialog)photoDialog.close()});
 function renderPhotos(photos){
- galleryList.replaceChildren();galleryEmpty.textContent='\ud568\uaed8\ud55c \uc21c\uac04\uc758 \uc0ac\uc9c4\uc744 \uc900\ube44\ud558\uace0 \uc788\uc2b5\ub2c8\ub2e4.';
- (galleryFullPage?photos:photos.slice(0,photoDisplayCount)).forEach(photo=>{const figure=document.createElement('figure'),button=document.createElement('button'),image=document.createElement('img');button.type='button';button.className='gallery-photo';image.src=photo.src;image.alt=photo.alt||photo.caption||'\uae30\ub3c4\ud68c \ud65c\ub3d9 \uc0ac\uc9c4';image.loading='lazy';button.setAttribute('aria-label',`${image.alt} \ud655\ub300 \ubcf4\uae30`);button.append(image);figure.append(button);button.addEventListener('click',()=>{expandedPhoto.src=image.src;expandedPhoto.alt=image.alt;expandedCaption.textContent=photo.caption||'';photoDialog.showModal()});if(photo.caption){const caption=document.createElement('figcaption');caption.textContent=photo.caption;figure.append(caption)}image.addEventListener('error',()=>{figure.remove();galleryEmpty.hidden=galleryList.children.length>0;updateGalleryControls()});galleryList.append(figure)});
+ loadedPhotos=photos;galleryList.replaceChildren();galleryEmpty.textContent=greenOliveT('galleryEmpty');
+ (galleryFullPage?photos:photos.slice(0,photoDisplayCount)).forEach(photo=>{const figure=document.createElement('figure'),button=document.createElement('button'),image=document.createElement('img');button.type='button';button.className='gallery-photo';image.src=photo.src;const english=greenOliveLanguage()==='en';const photoCaption=(english&&photo.captionEn)||photo.caption;image.alt=(english&&photo.altEn)||photo.alt||photoCaption||greenOliveT('photo');image.loading='lazy';button.setAttribute('aria-label',`${image.alt} ${greenOliveT('enlarge')}`);button.append(image);figure.append(button);button.addEventListener('click',()=>{expandedPhoto.src=image.src;expandedPhoto.alt=image.alt;expandedCaption.textContent=photoCaption||'';photoDialog.showModal()});if(photoCaption){const caption=document.createElement('figcaption');caption.textContent=photoCaption;figure.append(caption)}image.addEventListener('error',()=>{figure.remove();galleryEmpty.hidden=galleryList.children.length>0;updateGalleryControls()});galleryList.append(figure)});
  galleryEmpty.hidden=galleryList.children.length>0;galleryList.scrollLeft=0;updateGalleryControls();
 }
 function photoDate(cell){
@@ -37,20 +38,21 @@ function photoDate(cell){
 }
 function parsePhotos(response){
  if(response.status!=='ok'||!response.table)throw new Error('sheet error');
- const cols=response.table.cols.map(c=>String(c.label||'').trim()),imageIndex=cols.indexOf('\uc0ac\uc9c4'),captionIndex=cols.indexOf('\uc124\uba85'),altIndex=cols.indexOf('\ub300\uccb4 \ud14d\uc2a4\ud2b8'),dateIndex=cols.indexOf('\ub0a0\uc9dc');
+ const cols=response.table.cols.map(c=>String(c.label||'').trim()),imageIndex=cols.indexOf('\uc0ac\uc9c4'),captionIndex=cols.indexOf('\uc124\uba85'),altIndex=cols.indexOf('\ub300\uccb4 \ud14d\uc2a4\ud2b8'),dateIndex=cols.indexOf('\ub0a0\uc9dc'),captionEnIndex=cols.indexOf('\uc124\uba85(\uc601\ubb38)'),altEnIndex=cols.indexOf('\ub300\uccb4 \ud14d\uc2a4\ud2b8(\uc601\ubb38)');
  if(imageIndex<0||captionIndex<0)throw new Error('headers');
- return response.table.rows.map(row=>{const value=i=>i<0?'':String(row.c?.[i]?.v??'').trim();return {src:galleryImageUrl(value(imageIndex)),caption:value(captionIndex),alt:value(altIndex),date:dateIndex<0?'':photoDate(row.c?.[dateIndex])};}).filter(photo=>photo.src).sort((a,b)=>b.date.localeCompare(a.date));
+ return response.table.rows.map(row=>{const value=i=>i<0?'':String(row.c?.[i]?.v??'').trim();return {src:galleryImageUrl(value(imageIndex)),caption:value(captionIndex),alt:value(altIndex),captionEn:value(captionEnIndex),altEn:value(altEnIndex),date:dateIndex<0?'':photoDate(row.c?.[dateIndex])};}).filter(photo=>photo.src).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function loadPhotos(){
  const settings=window.GREEN_OLIVE_SHEET||{},spreadsheetId=settings.photos?.spreadsheetId??settings.spreadsheetId??'',photoSheetName=settings.photos?.sheetName??settings.photoSheetName??'\ud65c\ub3d9 \uc0ac\uc9c4';
  if(!spreadsheetId){renderPhotos([]);return;}
- const fail=()=>{galleryEmpty.hidden=false;galleryEmpty.textContent='\ud65c\ub3d9 \uc0ac\uc9c4\uc744 \ubd88\ub7ec\uc624\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694.';};
+ const fail=()=>{photoLoadFailed=true;galleryEmpty.hidden=false;galleryEmpty.textContent=greenOliveT('galleryError');};
  if(!/^[\w-]+$/.test(spreadsheetId)){fail();return;}
  if(settings.apiKey){readSheetWithChips(spreadsheetId,photoSheetName,settings.apiKey).then(data=>renderPhotos(parsePhotos(data))).catch(fail);return;}
  let finished=false;const script=document.createElement('script'),timer=setTimeout(()=>finish(null),15000);
  function finish(data){if(finished)return;finished=true;clearTimeout(timer);script.remove();delete window.greenOlivePhotosCallback;try{if(!data)throw new Error();renderPhotos(parsePhotos(data));}catch{fail();}}
  window.greenOlivePhotosCallback=finish;script.onerror=()=>finish(null);
- const params=new URLSearchParams({sheet:photoSheetName,headers:'1',tqx:'responseHandler:greenOlivePhotosCallback',tq:'select A,B,C,D'});
+ const params=new URLSearchParams({sheet:photoSheetName,headers:'1',tqx:'responseHandler:greenOlivePhotosCallback',tq:'select *'});
  script.src=`https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/gviz/tq?${params}`;document.head.append(script);
 }
+window.addEventListener('greenolive:language',()=>{if(photoLoadFailed)galleryEmpty.textContent=greenOliveT('galleryError');else renderPhotos(loadedPhotos)});
 loadPhotos();
