@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-labelledby="title">
+  <title id="title">푸른 올리브 올리브 가지 로고</title>
+  <g id="branch" fill="none" stroke="#74805a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M59 89C38 85 18 72 15 51 13 37 18 22 28 12"/>
+    <g fill="#a5ad86" stroke="#87946c" stroke-width="1">
+      <path d="M22 19C18 12 20 6 26 3c3 6 2 12-4 16Z"/>
+      <path d="M19 28C11 25 9 20 10 14c7 1 11 6 9 14Z"/>
+      <path d="M18 38C22 30 27 27 34 28c-1 7-7 11-16 10Z"/>
+      <path d="M16 45C8 42 5 37 6 31c7 1 11 6 10 14Z"/>
+      <path d="M18 53C23 46 29 44 36 46c-3 7-9 10-18 7Z"/>
+      <path d="M21 62C13 61 8 57 7 51c7-1 12 3 14 11Z"/>
+      <path d="M25 68C31 62 37 61 44 64c-4 6-11 8-19 4Z"/>
+      <path d="M32 75C24 76 18 73 16 68c7-3 13 0 16 7Z"/>
+      <path d="M39 80C45 75 52 75 58 79c-5 5-12 6-19 1Z"/>
+    </g>
+    <g fill="#a99a5e" stroke="#91814e" stroke-width=".7"><ellipse cx="16" cy="24" rx="3.2" ry="4.2" transform="rotate(-25 16 24)"/><ellipse cx="16" cy="52" rx="3.2" ry="4.2" transform="rotate(-22 16 52)"/><ellipse cx="30" cy="69" rx="3.2" ry="4.2" transform="rotate(-45 30 69)"/></g>
+  </g>
+  <use href="#branch" transform="translate(120 0) scale(-1 1)"/>
+</svg>
